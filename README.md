@@ -1,5 +1,7 @@
 # vim-im-switch
 
+![version](https://img.shields.io/badge/version-0.2.0-blue)
+
 > 在 Vim/Neovim 里进出插入模式时，自动、非阻塞地切换 Windows / macOS 输入法。
 > 两个平台都用「直接切输入法/输入源」而不是模拟按键或切 IME 内部模式（后者慢且不稳）。
 > VSCodeVim 可复用同一个 Python 脚本；IdeaVim 需用专用扩展（见下文）。
@@ -26,10 +28,18 @@
 - **用 Vim 的 `job_start` / `jobstart` 异步调用**，Vim 完全不等待
 - **用 `PostMessage(WM_INPUTLANGCHANGEREQUEST)` 直接切输入法**，而不是切微软拼音的内部模式，非阻塞、瞬发
 
+## 设计底线（两条不可妥协）
+
+1. **按 `Esc` 之后必须是英文输入法**——normal 模式的 `h/j/k/l`、`w`、`f` 等键位不能被中文候选词吃掉。
+2. **Vim 全程不卡顿**——输入法切换只能通过后台异步 job 触发（`job_start` / `jobstart`），不能用 `silent !` 之类的同步 shell 调用阻塞 Vim。
+
+所有功能（包括下面的搜索中文）都必须同时满足这两条。
+
 ## 效果
 
 - 按 `Esc`（离开插入模式）→ 切到英文输入法（如 US Keyboard）
 - 进入插入模式 → 切回中文输入法（如微软拼音）
+- 按 `/` 或 `?` 进入搜索 → 切到中文输入法，**可以直接输入中文搜索词**；回车或 `Esc` 离开搜索 → 切回英文
 - 退出 Vim（`:q`）→ 恢复中文输入法，不会停留在英文
 - Vim 全程不卡、不花屏，输入法切换在后台约 60ms 后生效
 
@@ -119,9 +129,10 @@ let g:vim_im_switch_zh = 'zh'    " 或 2052 (微软拼音)
 let g:vim_im_switch_im_select = $HOME . '/.local/bin/im-select'
 
 " 是否自动切换（默认都开）
-let g:vim_im_switch_on_leave = 1   " 离开插入模式 -> 英文
-let g:vim_im_switch_on_enter = 1   " 进入插入模式 -> 中文
-let g:vim_im_switch_on_exit  = 1   " 退出 Vim -> 中文（恢复，避免留在英文）
+let g:vim_im_switch_on_leave  = 1  " 离开插入模式 -> 英文
+let g:vim_im_switch_on_enter  = 1  " 进入插入模式 -> 中文
+let g:vim_im_switch_on_search = 1  " / 和 ? 搜索时 -> 中文，离开 -> 英文
+let g:vim_im_switch_on_exit   = 1  " 退出 Vim -> 中文（恢复，避免留在英文）
 ```
 
 如果不想进插入模式自动切中文（比如主要写英文代码），设：
@@ -144,6 +155,12 @@ let g:vim_im_switch_script = 'D:\path\to\im_switch.py'
 :IMSwitch 1033  " Windows: 用 locale id
 :IMSwitch com.apple.keylayout.ABC  " macOS: 用 input source id
 :IMSwitch get   " 同步查询当前输入法/输入源并显示在消息栏
+```
+
+命令行查版本：
+
+```powershell
+python bin/im_switch.py --version   # 输出 0.2.0
 ```
 
 ## VSCodeVim（VS Code）
@@ -250,13 +267,19 @@ InsertLeave / InsertEnter (Vim autocmd)
 Windows 用 `WM_INPUTLANGCHANGEREQUEST`，macOS 用 `TISSelectInputSource`；
 「切模式」那条路（`IMC_SETCONVERSIONMODE` / 模拟切换键）慢且不稳，所以都不走。
 
-## 限制
+## 已知限制
 
+- **`f{char}` / `t{char}` / `r{char}` 这类 normal 模式单字符命令无法直接输入中文**：按 `Esc` 之后输入法必须是英文（设计底线第 1 条），而 `f中` 要求在 normal 模式就有中文输入法，两者冲突。搜中文字符请用 `/`（已自动切中文）；要跳到某个中文字符，可 `yl` 复制它后用 `/<C-r>"` 搜索，或直接数字符数用 `0` / `w` / `|` 移动。
 - 只支持 Windows / macOS；Linux 可另接 `ibus` / `fcitx` / `xkb-switch`（同样的异步 job 思路）
 - 切换作用于「当前前台 App」，切到 Vim 之外时 autocmd 不会触发（Vim 没焦点就没有 InsertLeave）
 - Windows 上 `python` 启动约 60ms，输入法在这之后才切过去（Vim 本身不卡）；macOS 的 `im-select` 是原生二进制，几乎瞬时
 - 两个平台都需要两种输入法/输入源都启用（Windows: US Keyboard + 微软拼音；macOS: ABC + 简体拼音）
 - macOS 输入源是按 App 记住的：如果某次切换没生效，检查 `im-select` 能否列出/设置目标 ID
+
+## Changelog
+
+- **0.2.0**：新增 `/` `?` 搜索自动切中文、离开切回英文；加版本号（`g:vim_im_switch_version` / `--version`）
+- **0.1.0**：Windows Python + PostMessage、macOS im-select、进出插入模式与退出时切换
 
 ## License
 

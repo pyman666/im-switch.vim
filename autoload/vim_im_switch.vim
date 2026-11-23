@@ -41,6 +41,9 @@ endif
 if !exists('g:vim_im_switch_on_exit')
   let g:vim_im_switch_on_exit = 1
 endif
+if !exists('g:vim_im_switch_on_search')
+  let g:vim_im_switch_on_search = 1
+endif
 
 " 定位 Windows 脚本：优先用用户显式指定的，否则相对本插件目录找 ../bin/im_switch.py
 function! s:ScriptPath() abort
@@ -123,6 +126,31 @@ function! vim_im_switch#InsertEnter() abort
   if g:vim_im_switch_on_enter
     call vim_im_switch#Switch(g:vim_im_switch_zh)
   endif
+endfunction
+
+" 搜索命令行：进入 / 或 ? 时切中文，离开时切回英文。
+" 用状态机而非依赖 v:event.cmdtype 在 CmdlineLeave 时的值——
+" 离开时只看状态，保证回车或 Esc 都必定切回英文（normal 模式键位底线）。
+let s:in_search = 0
+
+function! vim_im_switch#CmdlineEnter() abort
+  if !g:vim_im_switch_on_search
+    return
+  endif
+  let l:cmdtype = get(v:event, 'cmdtype', '')
+  if l:cmdtype !=# '/' && l:cmdtype !=# '?'
+    return
+  endif
+  let s:in_search = 1
+  call vim_im_switch#Switch(g:vim_im_switch_zh)
+endfunction
+
+function! vim_im_switch#CmdlineLeave() abort
+  if !s:in_search
+    return
+  endif
+  let s:in_search = 0
+  call vim_im_switch#Switch(g:vim_im_switch_en)
 endfunction
 
 " 退出 Vim 时切回中文输入法（同步，确保命令在 Vim 结束前跑完）

@@ -29,6 +29,8 @@ im_switch.py - 非阻塞切换 Windows 输入法
 import ctypes
 import sys
 
+__version__ = "0.2.0"
+
 # Windows 消息常量
 WM_INPUTLANGCHANGEREQUEST = 0x0050
 
@@ -86,6 +88,9 @@ def resolve(arg):
 
 
 def main(argv):
+    if len(argv) == 2 and argv[1] in ("--version", "-V"):
+        print(__version__)
+        return 0
     if len(argv) != 2:
         sys.stderr.write(__doc__ + "\n")
         return 2
