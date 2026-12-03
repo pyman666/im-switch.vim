@@ -85,7 +85,7 @@ function! vim_im_switch#Switch(target, ...) abort
   let l:cmd = s:Command(s:Resolve(a:target))
   let l:bin = l:cmd[0]
   if !executable(l:bin)
-    echom '[vim-im-switch] 找不到可执行文件: ' . l:bin
+    echom '[im-switch.vim] 找不到可执行文件: ' . l:bin
     return
   endif
 
@@ -93,7 +93,7 @@ function! vim_im_switch#Switch(target, ...) abort
     " im-select 输出带 C 字符串结尾的 NUL，用 \%d0 去掉（"\0" 在 Vim 里是 Blob）
     let l:out = substitute(system(l:cmd), '\%d0', '', 'g')
     if a:target ==# 'get'
-      echom '[vim-im-switch] 当前输入法: ' . substitute(l:out, '\s\+$', '', '')
+      echom '[im-switch.vim] 当前输入法: ' . substitute(l:out, '\s\+$', '', '')
     endif
     return
   endif

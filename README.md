@@ -1,4 +1,4 @@
-# vim-im-switch
+# im-switch.vim
 
 ![version](https://img.shields.io/badge/version-0.2.0-blue)
 
@@ -56,18 +56,18 @@
 用 [vim-plug](https://github.com/junegunn/vim-plug) 等插件管理器：
 
 ```vim
-Plug 'pyman666/vim-im-switch'
+Plug 'pyman666/im-switch.vim'
 ```
 
-其他管理器把仓库地址换成 `https://github.com/pyman666/vim-im-switch` 即可。
+其他管理器把仓库地址换成 `https://github.com/pyman666/im-switch.vim` 即可。
 
 ### 方式二：手动放置
 
 把仓库克隆到 Vim 的 `pack` 目录：
 
 ```powershell
-git clone https://github.com/pyman666/vim-im-switch `
-  "$env:LOCALAPPDATA\nvim-data\site\pack\plugins\start\vim-im-switch"
+git clone https://github.com/pyman666/im-switch.vim `
+  "$env:LOCALAPPDATA\nvim-data\site\pack\plugins\start\im-switch.vim"
 ```
 
 （Neovim 路径如上；Vim 通常把 `vim-data` 换成 `vimfiles`。）
@@ -89,7 +89,7 @@ curl -Ls https://raw.githubusercontent.com/daipeihust/im-select/master/macOS/out
 # Apple Silicon 把上面的 intel 换成 apple
 ```
 
-然后照常 `Plug 'pyman666/vim-im-switch'`。不需要 Python，也不需要辅助功能权限。
+然后照常 `Plug 'pyman666/im-switch.vim'`。不需要 Python，也不需要辅助功能权限。
 
 > 两个平台共用同一份代码（同一个 `main` 分支）：插件在运行时用
 > `has('win32')` / `has('macunix')` 自动选后端，配置里不需要按平台换来源。
@@ -173,8 +173,8 @@ VSCodeVim 是 VS Code 的模拟层，不是真正的 Vim，加载不了本插件
 {
   "vim.autoSwitchInputMethod.enable": true,
   "vim.autoSwitchInputMethod.defaultIM": "1033",
-  "vim.autoSwitchInputMethod.obtainIMCmd": "C:\\Users\\<你>\\AppData\\Local\\anaconda3\\python.exe C:\\Users\\<你>\\Documents\\Scripts\\vim-im-switch\\bin\\im_switch.py get",
-  "vim.autoSwitchInputMethod.switchIMCmd": "C:\\Users\\<你>\\AppData\\Local\\anaconda3\\python.exe C:\\Users\\<你>\\Documents\\Scripts\\vim-im-switch\\bin\\im_switch.py {im}"
+  "vim.autoSwitchInputMethod.obtainIMCmd": "C:\\Users\\<你>\\AppData\\Local\\anaconda3\\python.exe C:\\Users\\<你>\\Documents\\Scripts\\im-switch.vim\\bin\\im_switch.py get",
+  "vim.autoSwitchInputMethod.switchIMCmd": "C:\\Users\\<你>\\AppData\\Local\\anaconda3\\python.exe C:\\Users\\<你>\\Documents\\Scripts\\im-switch.vim\\bin\\im_switch.py {im}"
 }
 ```
 
